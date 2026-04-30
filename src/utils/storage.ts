@@ -8,7 +8,7 @@ const STORAGE_KEYS = {
 class Storage {
   async isInitial(): Promise<boolean> {
     const value = await AsyncStorage.getItem(STORAGE_KEYS.isInitial);
-    return value === 'true';
+    return value !== 'true';
   }
 
   async setIsInitial(isInitial: boolean): Promise<void> {
