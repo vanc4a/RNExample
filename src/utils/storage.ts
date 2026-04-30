@@ -1,22 +1,31 @@
-import { createAsyncStorage } from "@react-native-async-storage/async-storage";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const STORAGE_KEYS = {
+  isInitial: 'storage:isInitial',
+  isSubscribed: 'storage:isSubscribed',
+} as const;
 
 class Storage {
-    storage = createAsyncStorage("storage");
+  async isInitial(): Promise<boolean> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.isInitial);
+    return value === 'true';
+  }
 
-    isInitial(){
+  async setIsInitial(isInitial: boolean): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.isInitial, String(isInitial));
+  }
 
-    }
+  async isSubscribed(): Promise<boolean> {
+    const value = await AsyncStorage.getItem(STORAGE_KEYS.isSubscribed);
+    return value === 'true';
+  }
 
-    setIsInitial(isInitial:boolean){
-
-    }
-
-    isSubscribed(isSubscribed:boolean){
-
-    }
-
-    setIsSubscribed(isSubscribed:boolean){
-
-    }
+  async setIsSubscribed(isSubscribed: boolean): Promise<void> {
+    await AsyncStorage.setItem(STORAGE_KEYS.isSubscribed, String(isSubscribed));
+  }
 }
+
+const storage = new Storage();
+
+export { Storage };
+export default storage;
