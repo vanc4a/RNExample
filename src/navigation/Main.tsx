@@ -4,9 +4,9 @@ import MainScreen from '../screens/MainScreen';
 import OnboardingScreen from '../screens/OnboardingScreen';
 import OnboardingSecondaryScreen from '../screens/OnboardingSecondaryScreen';
 import PaywallScreen from '../screens/PaywallScreen';
-import { AppScreen } from '../types/navigation';
+import { AppScreen, RootStackParamList } from '../types/navigation';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function Main() {
   return (

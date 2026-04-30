@@ -1,39 +1,59 @@
-import {ActivityIndicator, View} from 'react-native';
-import {useEffect} from "react";
-import storage from "../utils/storage.ts";
-import {CommonActions, useNavigation} from "@react-navigation/native";
-import {AppScreen} from "../types/navigation.ts";
+import { useEffect } from 'react';
+import { ActivityIndicator, View } from 'react-native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import useAppState from '../stores/appstate';
+import { AppScreen, RootStackParamList } from '../types/navigation';
+import storage from '../utils/storage';
 
 function LoadingScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-    const navigation = useNavigation();
+  const init = async () => {
+    const [isInitial, isSubscribed] = await Promise.all([storage.isInitial(), storage.isSubscribed()]);
+    useAppState.setState({
+      isInitial,
+      isSubscribed,
+      isBootstrapped: true,
+    });
 
-    const init = async () => {
-        if(await storage.isInitial()) {
-            navigation.dispatch(CommonActions.reset({
-                index: 0,
-                routes: [{name: AppScreen.Onboarding}]
-            }))
-
-            return;
-        }
-
-        if(await storage.isSubscribed()) {
-            navigation.dispatch(CommonActions.reset({
-                index: 0,
-                routes: [{name: AppScreen.Main}]
-            }))
-        }
+    if (isInitial) {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: AppScreen.Onboarding }],
+        }),
+      );
+      return;
     }
 
-    useEffect(() => {
-        init()
-    }, []);
+    if (isSubscribed) {
+      navigation.dispatch(
+        CommonActions.reset({
+          index: 0,
+          routes: [{ name: AppScreen.Main }],
+        }),
+      );
+      return;
+    }
 
+    navigation.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: AppScreen.Paywall }],
+      }),
+    );
+  };
 
-    return <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-        <ActivityIndicator size="large"  />
-    </View>;
+  useEffect(() => {
+    init();
+  }, []);
+
+  return (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+      <ActivityIndicator size="large" />
+    </View>
+  );
 }
 
 export default LoadingScreen;
